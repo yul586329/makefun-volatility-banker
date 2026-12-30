@@ -171,8 +171,9 @@ export async function preflightInstruments(cfg: PredictedCfg): Promise<void> {
     throw new Error(`instruments preflight: HTTP ${res.status} — verify symbols manually`);
   }
   const body: unknown = await res.json();
+  const rec: Record<string, unknown> = (body ?? {}) as Record<string, unknown>;
   const list: unknown[] = Array.isArray(body) ? body
-    : ((body as Record<string, unknown>).instruments as unknown[] ?? []);
+    : ((rec.items ?? rec.instruments ?? rec.data ?? []) as unknown[]);
   const have: Set<string> = new Set(
     list.map((x: unknown) => String((x as Record<string, unknown>)?.symbol ?? "")));
   const missing: string[] = [...PURE_SYMBOLS].filter((s) => !have.has(s));
